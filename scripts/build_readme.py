@@ -85,29 +85,29 @@ def generate_particle_torus(cx: float, cy: float) -> tuple[str, str]:
         return "#6366F1"
 
     layers: list[list[str]] = [[], [], []]
-    total_dots = 560
+    total_dots = 3800
     r_mid = 148.0
 
     for i in range(total_dots):
         angle = rng.uniform(0.0, 2.0 * math.pi)
         # Gaussian-like radial scatter around r_mid for dense ring + misty edges
-        spread = rng.gauss(0.0, 34.0)
+        spread = rng.gauss(0.0, 35.0)
         radius = r_mid + spread
-        if radius < 56.0 or radius > 258.0:
+        if radius < 52.0 or radius > 266.0:
             continue
 
         x = radius * math.cos(angle)
         y = radius * math.sin(angle)
 
         dist_from_peak = abs(radius - r_mid)
-        density_falloff = max(0.18, 1.0 - (dist_from_peak / 115.0))
+        density_falloff = max(0.15, 1.0 - (dist_from_peak / 120.0))
         color = pick_color()
 
         if color == "#F8FAFC":
-            dot_r = rng.uniform(0.9, 1.45)
+            dot_r = rng.uniform(0.55, 1.05)
             opacity = rng.uniform(0.55, 0.95) * density_falloff
         else:
-            dot_r = rng.uniform(0.9, 1.95)
+            dot_r = rng.uniform(0.55, 1.35)
             opacity = rng.uniform(0.35, 0.92) * density_falloff
 
         layer_idx = i % 3
@@ -347,6 +347,25 @@ def build_profile_svg(data: dict) -> str:
 
     return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width:.0f} {height:.0f}" width="{width:.0f}" height="{height:.0f}" role="img" aria-label="{esc(name)} — {esc(tagline)}">
   <defs>
+    <clipPath id="card-clip">
+      <rect x="0.5" y="0.5" width="{width - 1:.0f}" height="{height - 1:.0f}" rx="14" />
+    </clipPath>
+    <radialGradient id="top-corner-light" cx="0%" cy="0%" r="100%">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.22" />
+      <stop offset="38%" stop-color="#6366F1" stop-opacity="0.09" />
+      <stop offset="100%" stop-color="#0D1117" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="bottom-corner-light" cx="100%" cy="100%" r="100%">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.22" />
+      <stop offset="38%" stop-color="#6366F1" stop-opacity="0.09" />
+      <stop offset="100%" stop-color="#0D1117" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="corner-border" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.55" />
+      <stop offset="18%" stop-color="#21262D" stop-opacity="1" />
+      <stop offset="82%" stop-color="#21262D" stop-opacity="1" />
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.55" />
+    </linearGradient>
 {torus_defs}
     <style>
       .ring-layer-1 {{
@@ -378,7 +397,19 @@ def build_profile_svg(data: dict) -> str:
     </style>
   </defs>
 
-  <rect x="0.5" y="0.5" width="{width - 1:.0f}" height="{height - 1:.0f}" rx="14" fill="#0D1117" stroke="#21262D" />
+  <rect x="0.5" y="0.5" width="{width - 1:.0f}" height="{height - 1:.0f}" rx="14" fill="#0D1117" />
+
+  <!-- Top & bottom corner blue light effects -->
+  <g clip-path="url(#card-clip)">
+    <circle cx="0" cy="0" r="320" fill="url(#top-corner-light)" />
+    <circle cx="{width:.0f}" cy="{height:.0f}" r="320" fill="url(#bottom-corner-light)" />
+    <path d="M 14 1.5 L 120 1.5" stroke="#38BDF8" stroke-opacity="0.45" stroke-width="1.5" stroke-linecap="round" />
+    <path d="M 1.5 14 L 1.5 96" stroke="#38BDF8" stroke-opacity="0.35" stroke-width="1.5" stroke-linecap="round" />
+    <path d="M {width - 14:.0f} {height - 1.5:.1f} L {width - 120:.0f} {height - 1.5:.1f}" stroke="#38BDF8" stroke-opacity="0.45" stroke-width="1.5" stroke-linecap="round" />
+    <path d="M {width - 1.5:.1f} {height - 14:.0f} L {width - 1.5:.1f} {height - 96:.0f}" stroke="#38BDF8" stroke-opacity="0.35" stroke-width="1.5" stroke-linecap="round" />
+  </g>
+
+  <rect x="0.5" y="0.5" width="{width - 1:.0f}" height="{height - 1:.0f}" rx="14" fill="none" stroke="url(#corner-border)" />
 
 {torus_body}
 
