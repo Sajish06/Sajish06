@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Builds README.md and all SVG assets from profile-data.json.
+Builds a single unified README.md component (assets/profile.svg) from profile-data.json.
 Zero external dependencies (Python 3.10+ standard library only).
 """
 
@@ -9,26 +9,39 @@ from __future__ import annotations
 import html
 import json
 import math
-import re
+import random
+import shutil
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA_PATH = ROOT / "profile-data.json"
 README_PATH = ROOT / "README.md"
 ASSETS_DIR = ROOT / "assets"
-CARDS_DIR = ASSETS_DIR / "cards"
-BADGES_DIR = ASSETS_DIR / "badges"
-LINKS_DIR = ASSETS_DIR / "links"
+PROFILE_SVG_PATH = ASSETS_DIR / "profile.svg"
 
 FONT_STACK = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif"
 MONO_STACK = "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace"
 
-RING_COLORS = ("#6366F1", "#38BDF8", "#34D399")
-
-
-def slugify(text: str) -> str:
-    slug = re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
-    return slug or "item"
+ICON_PATHS: dict[str, str] = {
+    "github": (
+        '<path fill="#E6EDF3" fill-rule="evenodd" d="M6 1a5 5 0 0 0-1.58 9.74c.25.05.34-.11.34-.24v-.86c-1.4.3-1.69-.67-1.69-.67-.23-.58-.56-.73-.56-.73-.45-.31.04-.3.04-.3.5.03.77.52.77.52.44.76 1.17.54 1.46.41.04-.32.17-.54.31-.66-1.12-.13-2.29-.56-2.29-2.49 0-.55.2-1 .52-1.35-.05-.13-.23-.64.05-1.33 0 0 .42-.14 1.38.52a4.7 4.7 0 0 1 2.5 0c.96-.66 1.38-.52 1.38-.52.28.69.1 1.2.05 1.33.32.35.52.8.52 1.35 0 1.94-1.17 2.36-2.3 2.49.18.15.34.46.34.93v1.38c0 .13.09.29.34.24A5 5 0 0 0 6 1Z"/>'
+    ),
+    "linkedin": (
+        '<path fill="#E6EDF3" d="M2.1 1.2a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2ZM1.2 4.4h1.8v6.4H1.2V4.4Zm3.1 0H6v.9h.03c.26-.48.88-1 1.82-1 1.94 0 2.3 1.28 2.3 2.94v3.56H8.3V7.6c0-.76-.02-1.73-1.05-1.73-1.05 0-1.2.82-1.2 1.67v3.26H4.3V4.4Z"/>'
+    ),
+    "portfolio": (
+        '<circle cx="6" cy="6" r="4.6" fill="none" stroke="#E6EDF3" stroke-width="1.1"/>'
+        '<ellipse cx="6" cy="6" rx="2.1" ry="4.6" fill="none" stroke="#E6EDF3" stroke-width="1"/>'
+        '<line x1="1.5" y1="6" x2="10.5" y2="6" stroke="#E6EDF3" stroke-width="1"/>'
+    ),
+    "email": (
+        '<rect x="1.2" y="2.4" width="9.6" height="7.2" rx="1.2" fill="none" stroke="#E6EDF3" stroke-width="1.1"/>'
+        '<path d="M1.6 3 6 6.4 10.4 3" fill="none" stroke="#E6EDF3" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>'
+    ),
+    "x": (
+        '<path fill="#E6EDF3" d="M7.1 5.2 10.6 1.2h-.85L6.7 4.7 4.3 1.2H1.5l3.7 5.3-3.7 4.3h.85l3.2-3.7 2.6 3.7H11L7.1 5.2Zm-1.1 1.3-.38-.54L2.6 1.9h1.3l2.35 3.35.38.54 3.05 4.35H8.4L6 6.5Z"/>'
+    ),
+}
 
 
 def esc(text: str) -> str:
@@ -42,343 +55,375 @@ def truncate(text: str, max_len: int) -> str:
     return text[: max_len - 1].rstrip() + "…"
 
 
-def estimate_text_width(text: str, char_width: float = 7.1) -> float:
-    return round(len(text) * char_width, 1)
+def text_w(text: str, char_w: float = 6.8) -> float:
+    return round(len(text) * char_w, 1)
 
 
-def clean_dir(directory: Path) -> None:
-    directory.mkdir(parents=True, exist_ok=True)
-    for item in directory.glob("*.svg"):
-        item.unlink()
+def generate_particle_torus(cx: float, cy: float) -> tuple[str, str]:
+    """
+    Generates a dense, glowing circular particle torus (hollow center, Gaussian
+    radial scatter, violet/indigo/light-blue/mint + white sparkles) split across
+    3 rotating layers for smooth, organic motion with zero scripts.
+    """
+    rng = random.Random(42)
+    palette = (
+        ("#7C3AED", 0.34),
+        ("#6366F1", 0.28),
+        ("#A855F7", 0.16),
+        ("#38BDF8", 0.10),
+        ("#34D399", 0.05),
+        ("#F8FAFC", 0.07),
+    )
 
+    def pick_color() -> str:
+        r = rng.random()
+        acc = 0.0
+        for color, weight in palette:
+            acc += weight
+            if r <= acc:
+                return color
+        return "#6366F1"
 
-def generate_hero_svg(name: str, tagline: str) -> str:
-    width, height = 840, 210
-    cx, cy = 685, 105
-    radius = 66.0
-    tilt = math.radians(64.0)
-    rot = math.radians(-16.0)
-    steps = 16
-    duration = 16.0
-    num_dots = 24
+    layers: list[list[str]] = [[], [], []]
+    total_dots = 560
+    r_mid = 148.0
 
-    cos_tilt = math.cos(tilt)
-    sin_tilt = math.sin(tilt)
-    cos_rot = math.cos(rot)
-    sin_rot = math.sin(rot)
+    for i in range(total_dots):
+        angle = rng.uniform(0.0, 2.0 * math.pi)
+        # Gaussian-like radial scatter around r_mid for dense ring + misty edges
+        spread = rng.gauss(0.0, 34.0)
+        radius = r_mid + spread
+        if radius < 56.0 or radius > 258.0:
+            continue
 
-    keyframe_lines: list[str] = []
-    for step in range(steps + 1):
-        pct = (step / steps) * 100.0
-        theta = 2.0 * math.pi * (step / steps)
-        x0 = radius * math.cos(theta)
-        y0 = radius * math.sin(theta) * cos_tilt
-        z0 = math.sin(theta) * sin_tilt
+        x = radius * math.cos(angle)
+        y = radius * math.sin(angle)
 
-        x = x0 * cos_rot - y0 * sin_rot
-        y = x0 * sin_rot + y0 * cos_rot
+        dist_from_peak = abs(radius - r_mid)
+        density_falloff = max(0.18, 1.0 - (dist_from_peak / 115.0))
+        color = pick_color()
 
-        depth = (z0 + 1.0) / 2.0
-        scale = 0.50 + 0.65 * depth
-        opacity = 0.22 + 0.78 * depth
+        if color == "#F8FAFC":
+            dot_r = rng.uniform(0.9, 1.45)
+            opacity = rng.uniform(0.55, 0.95) * density_falloff
+        else:
+            dot_r = rng.uniform(0.9, 1.95)
+            opacity = rng.uniform(0.35, 0.92) * density_falloff
 
-        keyframe_lines.append(
-            f"      {pct:.2f}% {{ transform: translate({x:.2f}px, {y:.2f}px) scale({scale:.3f}); opacity: {opacity:.3f}; }}"
+        layer_idx = i % 3
+        layers[layer_idx].append(
+            f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{dot_r:.2f}" '
+            f'fill="{color}" fill-opacity="{opacity:.2f}" />'
         )
 
-    keyframes_css = "\n".join(keyframe_lines)
-
-    dots_svg: list[str] = []
-    for i in range(num_dots):
-        color = RING_COLORS[i % len(RING_COLORS)]
-        delay = -(i / num_dots) * duration
-        dots_svg.append(
-            f'    <circle class="dot" cx="0" cy="0" r="3.4" fill="{color}" '
-            f'filter="url(#dot-glow)" style="animation-delay: {delay:.3f}s;" />'
-        )
-
-    ring_ry = radius * cos_tilt
-    dots_block = "\n".join(dots_svg)
-
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="{width}" height="{height}" role="img" aria-label="{esc(name)} — {esc(tagline)}">
-  <defs>
-    <linearGradient id="accent-bar" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#6366F1" />
-      <stop offset="50%" stop-color="#38BDF8" />
-      <stop offset="100%" stop-color="#34D399" />
-    </linearGradient>
-    <radialGradient id="ambient-glow" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#6366F1" stop-opacity="0.16" />
-      <stop offset="55%" stop-color="#38BDF8" stop-opacity="0.06" />
+    defs = f"""    <radialGradient id="torus-aura" cx="50%" cy="50%" r="50%">
+      <stop offset="18%" stop-color="#0D1117" stop-opacity="0" />
+      <stop offset="46%" stop-color="#7C3AED" stop-opacity="0.20" />
+      <stop offset="62%" stop-color="#6366F1" stop-opacity="0.14" />
+      <stop offset="80%" stop-color="#38BDF8" stop-opacity="0.05" />
       <stop offset="100%" stop-color="#0D1117" stop-opacity="0" />
-    </radialGradient>
-    <filter id="dot-glow" x="-80%" y="-80%" width="260%" height="260%">
-      <feGaussianBlur stdDeviation="2.2" result="blur" />
-      <feMerge>
-        <feMergeNode in="blur" />
-        <feMergeNode in="SourceGraphic" />
-      </feMerge>
-    </filter>
-    <style>
-      .name {{
-        font-family: {FONT_STACK};
-        font-size: 34px;
-        font-weight: 700;
-        fill: #F0F6FC;
-        letter-spacing: -0.02em;
-      }}
-      .tagline {{
-        font-family: {FONT_STACK};
-        font-size: 14.5px;
-        font-weight: 400;
-        fill: #8B949E;
-      }}
-      .dot {{
-        animation: orbit {duration:.1f}s linear infinite;
-        will-change: transform, opacity;
-      }}
-      @keyframes orbit {{
-{keyframes_css}
-      }}
-      @media (prefers-reduced-motion: reduce) {{
-        .dot {{
-          animation: none;
-        }}
-      }}
-    </style>
-  </defs>
+    </radialGradient>"""
 
-  <rect x="0.5" y="0.5" width="{width - 1}" height="{height - 1}" rx="12" fill="#0D1117" stroke="#21262D" />
+    body = f"""  <!-- Centered glowing particle torus -->
+  <g transform="translate({cx:.1f}, {cy:.1f})">
+    <circle cx="0" cy="0" r="255" fill="url(#torus-aura)" />
+    <g class="ring-layer-1">
+      {"".join(layers[0])}
+    </g>
+    <g class="ring-layer-2">
+      {"".join(layers[1])}
+    </g>
+    <g class="ring-layer-3">
+      {"".join(layers[2])}
+    </g>
+  </g>"""
 
-  <!-- Subtle ambient glow behind 3D ring -->
-  <circle cx="{cx}" cy="{cy}" r="108" fill="url(#ambient-glow)" />
-
-  <!-- Left header text -->
-  <rect x="44" y="68" width="36" height="3" rx="1.5" fill="url(#accent-bar)" />
-  <text x="44" y="108" class="name">{esc(name)}</text>
-  <text x="44" y="136" class="tagline">{esc(truncate(tagline, 72))}</text>
-
-  <!-- Right 3D-perspective rotating dot ring -->
-  <g transform="translate({cx}, {cy})">
-    <ellipse cx="0" cy="0" rx="{radius:.2f}" ry="{ring_ry:.2f}" transform="rotate(-16)" fill="none" stroke="#30363D" stroke-opacity="0.35" stroke-width="1" />
-{dots_block}
-  </g>
-</svg>
-"""
+    return defs, body
 
 
-def generate_project_card_svg(
+def render_section_label(label: str, x: float, y: float) -> str:
+    return (
+        f'  <text x="{x}" y="{y}" font-family="{FONT_STACK}" font-size="10.5" '
+        f'font-weight="600" letter-spacing="1.4" fill="#8B949E">{esc(label)}</text>'
+    )
+
+
+def render_card(
+    x: float,
+    y: float,
+    w: float,
+    h: float,
     title: str,
     description: str,
     tech: str,
     role: str | None = None,
     accent: str = "#6366F1",
 ) -> str:
-    width, height = 410, 114
-    desc_text = truncate(description, 56)
-    title_text = truncate(title, 34)
+    title_t = truncate(title, 32)
+    desc_t = truncate(description, 52)
 
-    tech_w = max(44.0, estimate_text_width(tech, 6.6) + 18.0)
+    tech_w = max(44.0, text_w(tech, 6.4) + 16.0)
     pills = [
-        f'  <rect x="20" y="76" width="{tech_w:.1f}" height="22" rx="6" fill="#0D1117" stroke="#30363D" />',
-        f'  <text x="{20 + tech_w / 2:.1f}" y="91" text-anchor="middle" font-family="{MONO_STACK}" font-size="11" fill="#38BDF8">{esc(tech)}</text>',
+        f'  <rect x="{x + 16:.1f}" y="{y + 56:.1f}" width="{tech_w:.1f}" height="20" rx="5" fill="#161B22" fill-opacity="0.9" stroke="#30363D" />',
+        f'  <text x="{x + 16 + tech_w / 2:.1f}" y="{y + 69.5:.1f}" text-anchor="middle" font-family="{MONO_STACK}" font-size="10.5" fill="#38BDF8">{esc(tech)}</text>',
     ]
 
     if role:
-        role_x = 20 + tech_w + 8
-        role_w = max(48.0, estimate_text_width(role, 6.6) + 18.0)
+        rx = x + 16 + tech_w + 7
+        rw = max(48.0, text_w(role, 6.4) + 16.0)
         pills.extend(
             [
-                f'  <rect x="{role_x:.1f}" y="76" width="{role_w:.1f}" height="22" rx="6" fill="#0D1117" stroke="#34D399" stroke-opacity="0.45" />',
-                f'  <text x="{role_x + role_w / 2:.1f}" y="91" text-anchor="middle" font-family="{MONO_STACK}" font-size="11" fill="#34D399">{esc(role)}</text>',
+                f'  <rect x="{rx:.1f}" y="{y + 56:.1f}" width="{rw:.1f}" height="20" rx="5" fill="#161B22" fill-opacity="0.9" stroke="#34D399" stroke-opacity="0.45" />',
+                f'  <text x="{rx + rw / 2:.1f}" y="{y + 69.5:.1f}" text-anchor="middle" font-family="{MONO_STACK}" font-size="10.5" fill="#34D399">{esc(role)}</text>',
             ]
         )
 
-    pills_block = "\n".join(pills)
+    pills_svg = "\n".join(pills)
 
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="{width}" height="{height}" role="img" aria-label="{esc(title)}">
-  <rect x="0.5" y="0.5" width="{width - 1}" height="{height - 1}" rx="10" fill="#161B22" stroke="#30363D" />
-  <circle cx="24" cy="27" r="3.5" fill="{accent}" />
-  <text x="35" y="32" font-family="{FONT_STACK}" font-size="15" font-weight="600" fill="#F0F6FC">{esc(title_text)}</text>
-  <text x="388" y="32" text-anchor="end" font-family="{FONT_STACK}" font-size="14" fill="#8B949E">↗</text>
-  <text x="20" y="56" font-family="{FONT_STACK}" font-size="12.5" fill="#8B949E">{esc(desc_text)}</text>
-{pills_block}
-</svg>
-"""
+    return f"""  <rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="10" fill="#0D1117" fill-opacity="0.78" stroke="#30363D" stroke-opacity="0.88" />
+  <circle cx="{x + 19:.1f}" cy="{y + 22:.1f}" r="3" fill="{accent}" />
+  <text x="{x + 29:.1f}" y="{y + 26.5:.1f}" font-family="{FONT_STACK}" font-size="14" font-weight="600" fill="#F0F6FC">{esc(title_t)}</text>
+  <text x="{x + w - 16:.1f}" y="{y + 26.5:.1f}" text-anchor="end" font-family="{FONT_STACK}" font-size="12.5" fill="#8B949E">↗</text>
+  <text x="{x + 16:.1f}" y="{y + 45.5:.1f}" font-family="{FONT_STACK}" font-size="11.8" fill="#8B949E">{esc(desc_t)}</text>
+{pills_svg}"""
 
 
-def generate_skill_badge_svg(skill: str) -> str:
-    height = 28
-    width = max(56, int(round(estimate_text_width(skill, 7.2) + 24)))
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="{width}" height="{height}" role="img" aria-label="{esc(skill)}">
+def build_profile_svg(data: dict) -> str:
+    width = 860.0
+    pad_x = 42.0
+    content_w = width - 2 * pad_x
+    col_gap = 16.0
+    card_w = (content_w - col_gap) / 2.0
+    card_h = 88.0
+    row_gap = 14.0
+
+    name = data.get("name", "Developer")
+    tagline = data.get("tagline", "")
+    personal = data.get("personal_projects", [])
+    group = data.get("group_projects", [])
+    oss = data.get("open_source", [])
+    skills = data.get("skills", [])
+    links = data.get("links", [])
+
+    elements: list[str] = []
+    y = 44.0
+
+    # Header (centered)
+    elements.append(
+        f'  <text x="{width / 2:.1f}" y="{y + 22:.1f}" text-anchor="middle" '
+        f'font-family="{FONT_STACK}" font-size="28" font-weight="700" '
+        f'letter-spacing="-0.5" fill="#F0F6FC">{esc(name)}</text>'
+    )
+    elements.append(
+        f'  <text x="{width / 2:.1f}" y="{y + 45:.1f}" text-anchor="middle" '
+        f'font-family="{FONT_STACK}" font-size="13.5" fill="#8B949E">{esc(truncate(tagline, 78))}</text>'
+    )
+    y += 74.0
+
+    # Personal Projects
+    if personal:
+        elements.append(render_section_label("PERSONAL PROJECTS", pad_x, y))
+        y += 12.0
+        for idx, item in enumerate(personal):
+            col = idx % 2
+            row = idx // 2
+            cx = pad_x + col * (card_w + col_gap)
+            cy = y + row * (card_h + row_gap)
+            elements.append(
+                render_card(
+                    cx,
+                    cy,
+                    card_w,
+                    card_h,
+                    item["title"],
+                    item["description"],
+                    item["tech"],
+                    accent="#6366F1",
+                )
+            )
+        rows = (len(personal) + 1) // 2
+        y += rows * card_h + (rows - 1) * row_gap + 28.0
+
+    # Group Projects
+    if group:
+        elements.append(render_section_label("GROUP PROJECTS", pad_x, y))
+        y += 12.0
+        for idx, item in enumerate(group):
+            col = idx % 2
+            row = idx // 2
+            cx = pad_x + col * (card_w + col_gap)
+            cy = y + row * (card_h + row_gap)
+            elements.append(
+                render_card(
+                    cx,
+                    cy,
+                    card_w,
+                    card_h,
+                    item["title"],
+                    item["description"],
+                    item["tech"],
+                    role=item.get("role"),
+                    accent="#34D399",
+                )
+            )
+        rows = (len(group) + 1) // 2
+        y += rows * card_h + (rows - 1) * row_gap + 28.0
+
+    # Open Source
+    if oss:
+        elements.append(render_section_label("OPEN SOURCE", pad_x, y))
+        y += 12.0
+        panel_h = len(oss) * 28.0 + 18.0
+        elements.append(
+            f'  <rect x="{pad_x:.1f}" y="{y:.1f}" width="{content_w:.1f}" '
+            f'height="{panel_h:.1f}" rx="10" fill="#0D1117" fill-opacity="0.78" '
+            f'stroke="#30363D" stroke-opacity="0.88" />'
+        )
+        oy = y + 24.0
+        for item in oss:
+            repo = item["repo"]
+            summary = truncate(item["summary"], 72)
+            elements.append(
+                f'  <circle cx="{pad_x + 18:.1f}" cy="{oy - 4:.1f}" r="2.5" fill="#38BDF8" />'
+            )
+            elements.append(
+                f'  <text x="{pad_x + 30:.1f}" y="{oy:.1f}" font-family="{FONT_STACK}" font-size="12.5">'
+                f'<tspan font-weight="600" fill="#F0F6FC">{esc(repo)}</tspan>'
+                f'<tspan fill="#8B949E">  —  {esc(summary)}</tspan></text>'
+            )
+            oy += 28.0
+        y += panel_h + 26.0
+
+    # Skills (centered single row of dark-glass pills)
+    if skills:
+        elements.append(render_section_label("SKILLS", pad_x, y))
+        y += 14.0
+        pill_widths = [max(52.0, text_w(s, 7.0) + 22.0) for s in skills]
+        gap = 8.0
+        total_w = sum(pill_widths) + gap * (len(skills) - 1)
+        sx = (width - total_w) / 2.0
+        for s, pw in zip(skills, pill_widths):
+            elements.append(
+                f'  <rect x="{sx:.1f}" y="{y:.1f}" width="{pw:.1f}" height="26" rx="6" '
+                f'fill="#161B22" fill-opacity="0.85" stroke="#30363D" />'
+            )
+            elements.append(
+                f'  <text x="{sx + pw / 2:.1f}" y="{y + 17:.1f}" text-anchor="middle" '
+                f'font-family="{FONT_STACK}" font-size="11.5" font-weight="500" fill="#E6EDF3">{esc(s)}</text>'
+            )
+            sx += pw + gap
+        y += 48.0
+
+    # External Links (centered minimal footer inside component)
+    if links:
+        elements.append(
+            f'  <line x1="{pad_x:.1f}" y1="{y:.1f}" x2="{width - pad_x:.1f}" y2="{y:.1f}" '
+            f'stroke="#21262D" stroke-width="1" />'
+        )
+        y += 18.0
+        link_widths = [max(64.0, text_w(lnk["label"], 6.9) + 34.0) for lnk in links]
+        gap = 10.0
+        total_w = sum(link_widths) + gap * (len(links) - 1)
+        lx = (width - total_w) / 2.0
+        for lnk, lw in zip(links, link_widths):
+            icon_svg = ICON_PATHS.get(lnk.get("icon", "portfolio").lower(), ICON_PATHS["portfolio"])
+            elements.append(
+                f'  <rect x="{lx:.1f}" y="{y:.1f}" width="{lw:.1f}" height="28" rx="6" '
+                f'fill="#161B22" fill-opacity="0.85" stroke="#30363D" />'
+            )
+            elements.append(
+                f'  <g transform="translate({lx + 10:.1f}, {y + 8:.1f})">{icon_svg}</g>'
+            )
+            elements.append(
+                f'  <text x="{lx + 27:.1f}" y="{y + 18:.1f}" font-family="{FONT_STACK}" '
+                f'font-size="11.5" font-weight="500" fill="#E6EDF3">{esc(lnk["label"])}</text>'
+            )
+            lx += lw + gap
+        y += 46.0
+
+    height = y + 10.0
+    torus_defs, torus_body = generate_particle_torus(width / 2.0, height * 0.47)
+    elements_block = "\n".join(elements)
+
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width:.0f} {height:.0f}" width="{width:.0f}" height="{height:.0f}" role="img" aria-label="{esc(name)} — {esc(tagline)}">
   <defs>
-    <linearGradient id="glass" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#21262D" />
-      <stop offset="100%" stop-color="#12161C" />
-    </linearGradient>
+{torus_defs}
+    <style>
+      .ring-layer-1 {{
+        animation: spin-cw 52s linear infinite;
+      }}
+      .ring-layer-2 {{
+        animation: spin-ccw 38s linear infinite;
+      }}
+      .ring-layer-3 {{
+        animation: spin-cw 28s linear infinite, breathe 7s ease-in-out infinite;
+      }}
+      @keyframes spin-cw {{
+        from {{ transform: rotate(0deg); }}
+        to {{ transform: rotate(360deg); }}
+      }}
+      @keyframes spin-ccw {{
+        from {{ transform: rotate(360deg); }}
+        to {{ transform: rotate(0deg); }}
+      }}
+      @keyframes breathe {{
+        0%, 100% {{ opacity: 0.72; }}
+        50% {{ opacity: 1.0; }}
+      }}
+      @media (prefers-reduced-motion: reduce) {{
+        .ring-layer-1, .ring-layer-2, .ring-layer-3 {{
+          animation: none;
+        }}
+      }}
+    </style>
   </defs>
-  <rect x="0.5" y="0.5" width="{width - 1}" height="{height - 1}" rx="6" fill="url(#glass)" stroke="#30363D" />
-  <text x="{width / 2:.1f}" y="18" text-anchor="middle" font-family="{FONT_STACK}" font-size="12" font-weight="500" fill="#E6EDF3">{esc(skill)}</text>
+
+  <rect x="0.5" y="0.5" width="{width - 1:.0f}" height="{height - 1:.0f}" rx="14" fill="#0D1117" stroke="#21262D" />
+
+{torus_body}
+
+{elements_block}
 </svg>
 """
-
-
-ICON_PATHS: dict[str, str] = {
-    "github": (
-        '<path fill="#E6EDF3" fill-rule="evenodd" d="M7 1.2a5.8 5.8 0 0 0-1.83 11.3c.29.05.4-.13.4-.28v-1c-1.62.35-1.96-.78-1.96-.78-.26-.67-.65-.85-.65-.85-.53-.36.04-.35.04-.35.58.04.89.6.89.6.52.89 1.36.63 1.7.48.05-.37.2-.63.36-.77-1.29-.15-2.65-.65-2.65-2.88 0-.64.23-1.16.6-1.57-.06-.15-.26-.74.06-1.54 0 0 .49-.16 1.6.6a5.5 5.5 0 0 1 2.9 0c1.1-.76 1.6-.6 1.6-.6.32.8.12 1.39.06 1.54.37.41.6.93.6 1.57 0 2.24-1.36 2.73-2.66 2.88.21.18.4.54.4 1.08v1.6c0 .15.1.33.4.28A5.8 5.8 0 0 0 7 1.2Z"/>'
-    ),
-    "linkedin": (
-        '<path fill="#E6EDF3" d="M2.5 1.5A1.25 1.25 0 1 0 2.5 4a1.25 1.25 0 0 0 0-2.5ZM1.4 5.2h2.2v7.3H1.4V5.2Zm3.6 0h2.1v1h.03c.3-.56 1.02-1.15 2.1-1.15 2.24 0 2.66 1.48 2.66 3.4v4.05H9.7V8.9c0-.86-.02-1.96-1.2-1.96-1.2 0-1.38.94-1.38 1.9v3.66H5V5.2Z"/>'
-    ),
-    "portfolio": (
-        '<circle cx="7" cy="7" r="5.3" fill="none" stroke="#E6EDF3" stroke-width="1.2"/>'
-        '<ellipse cx="7" cy="7" rx="2.4" ry="5.3" fill="none" stroke="#E6EDF3" stroke-width="1.1"/>'
-        '<line x1="1.8" y1="7" x2="12.2" y2="7" stroke="#E6EDF3" stroke-width="1.1"/>'
-    ),
-    "email": (
-        '<rect x="1.5" y="2.8" width="11" height="8.4" rx="1.4" fill="none" stroke="#E6EDF3" stroke-width="1.2"/>'
-        '<path d="M2 3.4 7 7.4l5-4" fill="none" stroke="#E6EDF3" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>'
-    ),
-    "x": (
-        '<path fill="#E6EDF3" d="M8.3 6.1 12.4 1.5h-1l-3.5 4-2.8-4H1.8l4.3 6.1-4.3 4.9h1l3.7-4.2 3 4.2h3.3L8.3 6.1Zm-1.3 1.5-.4-.6L3.1 2.3h1.5l2.7 3.8.4.6 3.5 4.9H9.7L7 7.6Z"/>'
-    ),
-}
-
-
-def generate_link_badge_svg(label: str, icon: str) -> str:
-    height = 30
-    text_w = estimate_text_width(label, 7.1)
-    width = max(68, int(round(text_w + 40)))
-    icon_markup = ICON_PATHS.get(icon.lower(), ICON_PATHS["portfolio"])
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="{width}" height="{height}" role="img" aria-label="{esc(label)}">
-  <rect x="0.5" y="0.5" width="{width - 1}" height="{height - 1}" rx="7" fill="#161B22" stroke="#30363D" />
-  <g transform="translate(11, 8)">
-    {icon_markup}
-  </g>
-  <text x="31" y="19" font-family="{FONT_STACK}" font-size="12" font-weight="500" fill="#E6EDF3">{esc(label)}</text>
-</svg>
-"""
-
-
-def build_two_col_grid(items: list[dict], prefix: str, is_group: bool = False) -> str:
-    if not items:
-        return ""
-    rows: list[str] = ["<table>"]
-    accent = "#34D399" if is_group else "#6366F1"
-    for idx in range(0, len(items), 2):
-        rows.append("  <tr>")
-        for col in range(2):
-            if idx + col < len(items):
-                item = items[idx + col]
-                card_name = f"{prefix}-{idx + col}.svg"
-                svg = generate_project_card_svg(
-                    title=item["title"],
-                    description=item["description"],
-                    tech=item["tech"],
-                    role=item.get("role") if is_group else None,
-                    accent=accent,
-                )
-                (CARDS_DIR / card_name).write_text(svg, encoding="utf-8")
-                url = esc(item["url"])
-                alt = esc(item["title"])
-                rows.append(
-                    f'    <td width="50%" valign="top">'
-                    f'<a href="{url}"><img src="assets/cards/{card_name}" alt="{alt}" width="100%" /></a>'
-                    f"</td>"
-                )
-            else:
-                rows.append('    <td width="50%"></td>')
-        rows.append("  </tr>")
-    rows.append("</table>")
-    return "\n".join(rows)
 
 
 def main() -> None:
     data = json.loads(DATA_PATH.read_text(encoding="utf-8"))
 
     ASSETS_DIR.mkdir(parents=True, exist_ok=True)
-    clean_dir(CARDS_DIR)
-    clean_dir(BADGES_DIR)
-    clean_dir(LINKS_DIR)
+    # Remove legacy split assets if present
+    for legacy_file in (ASSETS_DIR / "hero.svg",):
+        if legacy_file.exists():
+            legacy_file.unlink()
+    for legacy_dir in (ASSETS_DIR / "cards", ASSETS_DIR / "badges", ASSETS_DIR / "links"):
+        if legacy_dir.exists():
+            shutil.rmtree(legacy_dir)
+
+    PROFILE_SVG_PATH.write_text(build_profile_svg(data), encoding="utf-8")
 
     name = data.get("name", "Developer")
     tagline = data.get("tagline", "")
-
-    # 1. Hero SVG
-    hero_svg = generate_hero_svg(name, tagline)
-    (ASSETS_DIR / "hero.svg").write_text(hero_svg, encoding="utf-8")
-
-    # 2. Personal Projects (2-column grid)
-    personal_grid = build_two_col_grid(
-        data.get("personal_projects", []), prefix="personal", is_group=False
+    links = data.get("links", [])
+    nav_links = " · ".join(
+        f'<a href="{esc(lnk["url"])}">{esc(lnk["label"])}</a>' for lnk in links
     )
 
-    # 3. Group Projects (2-column grid with role tag)
-    group_grid = build_two_col_grid(
-        data.get("group_projects", []), prefix="group", is_group=True
-    )
-
-    # 4. Open Source Contributions
-    oss_lines: list[str] = []
-    for item in data.get("open_source", []):
-        repo = item["repo"]
-        summary = item["summary"]
-        url = item["url"]
-        oss_lines.append(f"- **[{repo}]({url})** — {summary}")
-    oss_block = "\n".join(oss_lines)
-
-    # 5. Skills badges
-    skill_imgs: list[str] = []
-    for idx, skill in enumerate(data.get("skills", [])):
-        badge_file = f"{idx:02d}-{slugify(skill)}.svg"
-        (BADGES_DIR / badge_file).write_text(
-            generate_skill_badge_svg(skill), encoding="utf-8"
-        )
-        skill_imgs.append(
-            f'<img src="assets/badges/{badge_file}" alt="{esc(skill)}" height="28" />'
-        )
-    skills_block = "\n  ".join(skill_imgs)
-
-    # 6. External links footer
-    link_imgs: list[str] = []
-    for idx, link in enumerate(data.get("links", [])):
-        label = link["label"]
-        icon = link.get("icon", "portfolio")
-        url = link["url"]
-        link_file = f"{idx:02d}-{slugify(label)}.svg"
-        (LINKS_DIR / link_file).write_text(
-            generate_link_badge_svg(label, icon), encoding="utf-8"
-        )
-        link_imgs.append(
-            f'<a href="{esc(url)}"><img src="assets/links/{link_file}" alt="{esc(label)}" height="30" /></a>'
-        )
-    links_block = "\n  ".join(link_imgs)
-
-    sections: list[str] = [
-        f'<p align="center">\n  <img src="assets/hero.svg" alt="{esc(name)} — {esc(tagline)}" width="100%" />\n</p>',
+    readme_lines = [
+        '<p align="center">',
+        f'  <img src="assets/profile.svg" alt="{esc(name)} — {esc(tagline)}" width="100%" />',
+        "</p>",
     ]
-
-    if personal_grid:
-        sections.append(f"### Personal Projects\n\n{personal_grid}")
-
-    if group_grid:
-        sections.append(f"### Group Projects\n\n{group_grid}")
-
-    if oss_block:
-        sections.append(f"### Open Source\n\n{oss_block}")
-
-    if skills_block:
-        sections.append(
-            f'### Skills\n\n<p align="center">\n  {skills_block}\n</p>'
+    if nav_links:
+        readme_lines.extend(
+            [
+                "",
+                '<p align="center">',
+                f"  <sub>{nav_links}</sub>",
+                "</p>",
+            ]
         )
 
-    if links_block:
-        sections.append(
-            f'---\n\n<p align="center">\n  {links_block}\n</p>'
-        )
-
-    readme_content = "\n\n".join(sections) + "\n"
-    README_PATH.write_text(readme_content, encoding="utf-8")
+    README_PATH.write_text("\n".join(readme_lines) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

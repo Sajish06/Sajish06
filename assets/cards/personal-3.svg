@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 410 114" width="410" height="114" role="img" aria-label="DotMesh">
-  <rect x="0.5" y="0.5" width="409" height="113" rx="10" fill="#161B22" stroke="#30363D" />
-  <circle cx="24" cy="27" r="3.5" fill="#6366F1" />
-  <text x="35" y="32" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#F0F6FC">DotMesh</text>
-  <text x="388" y="32" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#8B949E">↗</text>
-  <text x="20" y="56" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" fill="#8B949E">Declarative dotfile &amp; dev-container sync with encrypted…</text>
-  <rect x="20" y="76" width="44.4" height="22" rx="6" fill="#0D1117" stroke="#30363D" />
-  <text x="42.2" y="91" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" fill="#38BDF8">Rust</text>
-</svg>
