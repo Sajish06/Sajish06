@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 210" width="840" height="210" role="img" aria-label="Sajish — Software Engineer · Systems, Full-Stack &amp; Open Source">
+  <defs>
+    <linearGradient id="accent-bar" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#6366F1" />
+      <stop offset="50%" stop-color="#38BDF8" />
+      <stop offset="100%" stop-color="#34D399" />
+    </linearGradient>
+    <radialGradient id="ambient-glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#6366F1" stop-opacity="0.16" />
+      <stop offset="55%" stop-color="#38BDF8" stop-opacity="0.06" />
+      <stop offset="100%" stop-color="#0D1117" stop-opacity="0" />
+    </radialGradient>
+    <filter id="dot-glow" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="2.2" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+    <style>
+      .name {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+        font-size: 34px;
+        font-weight: 700;
+        fill: #F0F6FC;
+        letter-spacing: -0.02em;
+      }
+      .tagline {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+        font-size: 14.5px;
+        font-weight: 400;
+        fill: #8B949E;
+      }
+      .dot {
+        animation: orbit 16.0s linear infinite;
+        will-change: transform, opacity;
+      }
+      @keyframes orbit {
+      0.00% { transform: translate(63.44px, -18.19px) scale(0.825); opacity: 0.610; }
+      6.25% { transform: translate(61.67px, -6.16px) scale(0.937); opacity: 0.744; }
+      12.50% { transform: translate(50.50px, 6.80px) scale(1.032); opacity: 0.858; }
+      18.75% { transform: translate(31.65px, 18.73px) scale(1.095); opacity: 0.934; }
+      25.00% { transform: translate(7.97px, 27.81px) scale(1.117); opacity: 0.961; }
+      31.25% { transform: translate(-16.91px, 32.66px) scale(1.095); opacity: 0.934; }
+      37.50% { transform: translate(-39.22px, 32.53px) scale(1.032); opacity: 0.858; }
+      43.75% { transform: translate(-55.56px, 27.45px) scale(0.937); opacity: 0.744; }
+      50.00% { transform: translate(-63.44px, 18.19px) scale(0.825); opacity: 0.610; }
+      56.25% { transform: translate(-61.67px, 6.16px) scale(0.713); opacity: 0.476; }
+      62.50% { transform: translate(-50.50px, -6.80px) scale(0.618); opacity: 0.362; }
+      68.75% { transform: translate(-31.65px, -18.73px) scale(0.555); opacity: 0.286; }
+      75.00% { transform: translate(-7.97px, -27.81px) scale(0.533); opacity: 0.259; }
+      81.25% { transform: translate(16.91px, -32.66px) scale(0.555); opacity: 0.286; }
+      87.50% { transform: translate(39.22px, -32.53px) scale(0.618); opacity: 0.362; }
+      93.75% { transform: translate(55.56px, -27.45px) scale(0.713); opacity: 0.476; }
+      100.00% { transform: translate(63.44px, -18.19px) scale(0.825); opacity: 0.610; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .dot {
+          animation: none;
+        }
+      }
+    </style>
+  </defs>
+
+  <rect x="0.5" y="0.5" width="839" height="209" rx="12" fill="#0D1117" stroke="#21262D" />
+
+  <!-- Subtle ambient glow behind 3D ring -->
+  <circle cx="685" cy="105" r="108" fill="url(#ambient-glow)" />
+
+  <!-- Left header text -->
+  <rect x="44" y="68" width="36" height="3" rx="1.5" fill="url(#accent-bar)" />
+  <text x="44" y="108" class="name">Sajish</text>
+  <text x="44" y="136" class="tagline">Software Engineer · Systems, Full-Stack &amp; Open Source</text>
+
+  <!-- Right 3D-perspective rotating dot ring -->
+  <g transform="translate(685, 105)">
+    <ellipse cx="0" cy="0" rx="66.00" ry="28.93" transform="rotate(-16)" fill="none" stroke="#30363D" stroke-opacity="0.35" stroke-width="1" />
+    <circle class="dot" cx="0" cy="0" r="3.4" fill="#6366F1" filter="url(#dot-glow)" style="animation-delay: -0.000s;" />
+    <circle class="dot" cx="0" cy="0" r="3.4" fill="#38BDF8" filter="url(#dot-glow)" style="animation-delay: -0.667s;" />
+    <circle class="dot" cx="0" cy="0" r="3.4" fill="#34D399" filter="url(#dot-glow)" style="animation-delay: -1.333s;" />
+    <circle class="dot" cx="0" cy="0" r="3.4" fill="#6366F1" filter="url(#dot-glow)" style="animation-delay: -2.000s;" />
+    <circle class="dot" cx="0" cy="0" r="3.4" fill="#38BDF8" filter="url(#dot-glow)" style="animation-delay: -2.667s;" />
+    <circle class="dot" cx="0" cy="0" r="3.4" fill="#34D399" filter="url(#dot-glow)" style="animation-delay: -3.333s;" />
+    <circle class="dot" cx="0" cy="0" r="3.4" fill="#6366F1" filter="url(#dot-glow)" style="animation-delay: -4.000s;" />
+    <circle class="dot" cx="0" cy="0" r="3.4" fill="#38BDF8" filter="url(#dot-glow)" style="animation-delay: -4.667s;" />
+    <circle class="dot" cx="0" cy="0" r="3.4" fill="#34D399" filter="url(#dot-glow)" style="animation-delay: -5.333s;" />
+    <circle class="dot" cx="0" cy="0" r="3.4" fill="#6366F1" filter="url(#dot-glow)" style="animation-delay: -6.000s;" />
+    <circle class="dot" cx="0" cy="0" r="3.4" fill="#38BDF8" filter="url(#dot-glow)" style="animation-delay: -6.667s;" />
+    <circle class="dot" cx="0" cy="0" r="3.4" fill="#34D399" filter="url(#dot-glow)" style="animation-delay: -7.333s;" />
+    <circle class="dot" cx="0" cy="0" r="3.4" fill="#6366F1" filter="url(#dot-glow)" style="animation-delay: -8.000s;" />
+    <circle class="dot" cx="0" cy="0" r="3.4" fill="#38BDF8" filter="url(#dot-glow)" style="animation-delay: -8.667s;" />
+    <circle class="dot" cx="0" cy="0" r="3.4" fill="#34D399" filter="url(#dot-glow)" style="animation-delay: -9.333s;" />
+    <circle class="dot" cx="0" cy="0" r="3.4" fill="#6366F1" filter="url(#dot-glow)" style="animation-delay: -10.000s;" />
+    <circle class="dot" cx="0" cy="0" r="3.4" fill="#38BDF8" filter="url(#dot-glow)" style="animation-delay: -10.667s;" />
+    <circle class="dot" cx="0" cy="0" r="3.4" fill="#34D399" filter="url(#dot-glow)" style="animation-delay: -11.333s;" />
+    <circle class="dot" cx="0" cy="0" r="3.4" fill="#6366F1" filter="url(#dot-glow)" style="animation-delay: -12.000s;" />
+    <circle class="dot" cx="0" cy="0" r="3.4" fill="#38BDF8" filter="url(#dot-glow)" style="animation-delay: -12.667s;" />
+    <circle class="dot" cx="0" cy="0" r="3.4" fill="#34D399" filter="url(#dot-glow)" style="animation-delay: -13.333s;" />
+    <circle class="dot" cx="0" cy="0" r="3.4" fill="#6366F1" filter="url(#dot-glow)" style="animation-delay: -14.000s;" />
+    <circle class="dot" cx="0" cy="0" r="3.4" fill="#38BDF8" filter="url(#dot-glow)" style="animation-delay: -14.667s;" />
+    <circle class="dot" cx="0" cy="0" r="3.4" fill="#34D399" filter="url(#dot-glow)" style="animation-delay: -15.333s;" />
+  </g>
+</svg>

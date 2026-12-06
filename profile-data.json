@@ -1,0 +1,100 @@
+{
+  "name": "Sajish",
+  "tagline": "Software Engineer · Systems, Full-Stack & Open Source",
+  "personal_projects": [
+    {
+      "title": "PulseKV",
+      "description": "In-memory key-value store with Raft consensus and WAL snapshots.",
+      "tech": "Go",
+      "url": "https://github.com/Sajish06/pulsekv"
+    },
+    {
+      "title": "TraceLens",
+      "description": "Lightweight OpenTelemetry trace viewer for local CLI workflows.",
+      "tech": "TypeScript",
+      "url": "https://github.com/Sajish06/tracelens"
+    },
+    {
+      "title": "ShardFlow",
+      "description": "Zero-downtime PostgreSQL table partitioning & migration toolkit.",
+      "tech": "Python",
+      "url": "https://github.com/Sajish06/shardflow"
+    },
+    {
+      "title": "DotMesh",
+      "description": "Declarative dotfile & dev-container sync with encrypted secrets.",
+      "tech": "Rust",
+      "url": "https://github.com/Sajish06/dotmesh"
+    }
+  ],
+  "group_projects": [
+    {
+      "title": "OrbitCI",
+      "description": "Distributed build-cache runner for monorepos with remote execution.",
+      "tech": "Go · gRPC",
+      "role": "Core Infra",
+      "url": "https://github.com/Sajish06/orbitci"
+    },
+    {
+      "title": "CanvasSync",
+      "description": "Real-time multiplayer architecture whiteboard powered by CRDTs.",
+      "tech": "React · WebSockets",
+      "role": "Frontend Lead",
+      "url": "https://github.com/Sajish06/canvassync"
+    }
+  ],
+  "open_source": [
+    {
+      "repo": "vercel/next.js",
+      "summary": "Fixed edge middleware header forwarding on streaming responses",
+      "url": "https://github.com/vercel/next.js"
+    },
+    {
+      "repo": "astral-sh/ruff",
+      "summary": "Added lint rule coverage for redundant async context managers",
+      "url": "https://github.com/astral-sh/ruff"
+    },
+    {
+      "repo": "prometheus/client_golang",
+      "summary": "Reduced histogram bucket allocation overhead in hot paths",
+      "url": "https://github.com/prometheus/client_golang"
+    }
+  ],
+  "skills": [
+    "TypeScript",
+    "Python",
+    "Go",
+    "Rust",
+    "React",
+    "PostgreSQL",
+    "Docker",
+    "Linux"
+  ],
+  "links": [
+    {
+      "label": "GitHub",
+      "icon": "github",
+      "url": "https://github.com/Sajish06"
+    },
+    {
+      "label": "LinkedIn",
+      "icon": "linkedin",
+      "url": "https://linkedin.com/in/sajish06"
+    },
+    {
+      "label": "Portfolio",
+      "icon": "portfolio",
+      "url": "https://sajish.dev"
+    },
+    {
+      "label": "Email",
+      "icon": "email",
+      "url": "mailto:hello@sajish.dev"
+    },
+    {
+      "label": "X",
+      "icon": "x",
+      "url": "https://x.com/sajish06"
+    }
+  ]
+}

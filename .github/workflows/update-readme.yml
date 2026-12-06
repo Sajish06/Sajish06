@@ -1,0 +1,41 @@
+name: Update Profile README
+
+on:
+  push:
+    branches:
+      - main
+      - master
+    paths:
+      - profile-data.json
+      - scripts/build_readme.py
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Regenerate README and SVG assets
+        run: python scripts/build_readme.py
+
+      - name: Commit and push updated assets
+        run: |
+          if [ -n "$(git status --porcelain README.md assets/)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add README.md assets/
+            git commit -m "chore: update profile README and assets"
+            git push
+          else
+            echo "No changes to commit."
+          fi
