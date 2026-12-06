@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/profile.svg" alt="Sajish — Software Engineer · Systems, Full-Stack &amp; Open Source" width="100%" />
+  <img src="assets/profile.svg?v=f6c39882" alt="Sajish — Software Engineer · Systems, Full-Stack &amp; Open Source" width="100%" />
 </p>
 
 <p align="center">

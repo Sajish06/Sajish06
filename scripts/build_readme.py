@@ -6,6 +6,7 @@ Zero external dependencies (Python 3.10+ standard library only).
 
 from __future__ import annotations
 
+import hashlib
 import html
 import json
 import math
@@ -104,11 +105,11 @@ def generate_particle_torus(cx: float, cy: float) -> tuple[str, str]:
         color = pick_color()
 
         if color == "#F8FAFC":
-            dot_r = rng.uniform(0.55, 1.05)
-            opacity = rng.uniform(0.55, 0.95) * density_falloff
+            dot_r = rng.uniform(0.65, 1.2)
+            opacity = rng.uniform(0.7, 1.0) * density_falloff
         else:
-            dot_r = rng.uniform(0.55, 1.35)
-            opacity = rng.uniform(0.35, 0.92) * density_falloff
+            dot_r = rng.uniform(0.65, 1.5)
+            opacity = rng.uniform(0.5, 1.0) * density_falloff
 
         layer_idx = i % 3
         layers[layer_idx].append(
@@ -117,10 +118,10 @@ def generate_particle_torus(cx: float, cy: float) -> tuple[str, str]:
         )
 
     defs = f"""    <radialGradient id="torus-aura" cx="50%" cy="50%" r="50%">
-      <stop offset="18%" stop-color="#0D1117" stop-opacity="0" />
-      <stop offset="46%" stop-color="#7C3AED" stop-opacity="0.20" />
-      <stop offset="62%" stop-color="#6366F1" stop-opacity="0.14" />
-      <stop offset="80%" stop-color="#38BDF8" stop-opacity="0.05" />
+      <stop offset="16%" stop-color="#0D1117" stop-opacity="0" />
+      <stop offset="44%" stop-color="#7C3AED" stop-opacity="0.30" />
+      <stop offset="60%" stop-color="#38BDF8" stop-opacity="0.16" />
+      <stop offset="80%" stop-color="#6366F1" stop-opacity="0.06" />
       <stop offset="100%" stop-color="#0D1117" stop-opacity="0" />
     </radialGradient>"""
 
@@ -180,7 +181,7 @@ def render_card(
 
     pills_svg = "\n".join(pills)
 
-    return f"""  <rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="10" fill="#0D1117" fill-opacity="0.78" stroke="#30363D" stroke-opacity="0.88" />
+    return f"""  <rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="10" fill="#0D1117" fill-opacity="0.68" stroke="#30363D" stroke-opacity="0.90" />
   <circle cx="{x + 19:.1f}" cy="{y + 22:.1f}" r="3" fill="{accent}" />
   <text x="{x + 29:.1f}" y="{y + 26.5:.1f}" font-family="{FONT_STACK}" font-size="14" font-weight="600" fill="#F0F6FC">{esc(title_t)}</text>
   <text x="{x + w - 16:.1f}" y="{y + 26.5:.1f}" text-anchor="end" font-family="{FONT_STACK}" font-size="12.5" fill="#8B949E">↗</text>
@@ -276,8 +277,8 @@ def build_profile_svg(data: dict) -> str:
         panel_h = len(oss) * 28.0 + 18.0
         elements.append(
             f'  <rect x="{pad_x:.1f}" y="{y:.1f}" width="{content_w:.1f}" '
-            f'height="{panel_h:.1f}" rx="10" fill="#0D1117" fill-opacity="0.78" '
-            f'stroke="#30363D" stroke-opacity="0.88" />'
+            f'height="{panel_h:.1f}" rx="10" fill="#0D1117" fill-opacity="0.68" '
+            f'stroke="#30363D" stroke-opacity="0.90" />'
         )
         oy = y + 24.0
         for item in oss:
@@ -351,20 +352,22 @@ def build_profile_svg(data: dict) -> str:
       <rect x="0.5" y="0.5" width="{width - 1:.0f}" height="{height - 1:.0f}" rx="14" />
     </clipPath>
     <radialGradient id="top-corner-light" cx="0%" cy="0%" r="100%">
-      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.22" />
-      <stop offset="38%" stop-color="#6366F1" stop-opacity="0.09" />
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.38" />
+      <stop offset="32%" stop-color="#3B82F6" stop-opacity="0.18" />
+      <stop offset="62%" stop-color="#6366F1" stop-opacity="0.06" />
       <stop offset="100%" stop-color="#0D1117" stop-opacity="0" />
     </radialGradient>
     <radialGradient id="bottom-corner-light" cx="100%" cy="100%" r="100%">
-      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.22" />
-      <stop offset="38%" stop-color="#6366F1" stop-opacity="0.09" />
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.38" />
+      <stop offset="32%" stop-color="#3B82F6" stop-opacity="0.18" />
+      <stop offset="62%" stop-color="#6366F1" stop-opacity="0.06" />
       <stop offset="100%" stop-color="#0D1117" stop-opacity="0" />
     </radialGradient>
     <linearGradient id="corner-border" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.55" />
-      <stop offset="18%" stop-color="#21262D" stop-opacity="1" />
-      <stop offset="82%" stop-color="#21262D" stop-opacity="1" />
-      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.55" />
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.85" />
+      <stop offset="20%" stop-color="#21262D" stop-opacity="1" />
+      <stop offset="80%" stop-color="#21262D" stop-opacity="1" />
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.85" />
     </linearGradient>
 {torus_defs}
     <style>
@@ -401,12 +404,12 @@ def build_profile_svg(data: dict) -> str:
 
   <!-- Top & bottom corner blue light effects -->
   <g clip-path="url(#card-clip)">
-    <circle cx="0" cy="0" r="320" fill="url(#top-corner-light)" />
-    <circle cx="{width:.0f}" cy="{height:.0f}" r="320" fill="url(#bottom-corner-light)" />
-    <path d="M 14 1.5 L 120 1.5" stroke="#38BDF8" stroke-opacity="0.45" stroke-width="1.5" stroke-linecap="round" />
-    <path d="M 1.5 14 L 1.5 96" stroke="#38BDF8" stroke-opacity="0.35" stroke-width="1.5" stroke-linecap="round" />
-    <path d="M {width - 14:.0f} {height - 1.5:.1f} L {width - 120:.0f} {height - 1.5:.1f}" stroke="#38BDF8" stroke-opacity="0.45" stroke-width="1.5" stroke-linecap="round" />
-    <path d="M {width - 1.5:.1f} {height - 14:.0f} L {width - 1.5:.1f} {height - 96:.0f}" stroke="#38BDF8" stroke-opacity="0.35" stroke-width="1.5" stroke-linecap="round" />
+    <circle cx="0" cy="0" r="380" fill="url(#top-corner-light)" />
+    <circle cx="{width:.0f}" cy="{height:.0f}" r="380" fill="url(#bottom-corner-light)" />
+    <path d="M 14 1.5 L 160 1.5" stroke="#38BDF8" stroke-opacity="0.75" stroke-width="2" stroke-linecap="round" />
+    <path d="M 1.5 14 L 1.5 120" stroke="#38BDF8" stroke-opacity="0.60" stroke-width="2" stroke-linecap="round" />
+    <path d="M {width - 14:.0f} {height - 1.5:.1f} L {width - 160:.0f} {height - 1.5:.1f}" stroke="#38BDF8" stroke-opacity="0.75" stroke-width="2" stroke-linecap="round" />
+    <path d="M {width - 1.5:.1f} {height - 14:.0f} L {width - 1.5:.1f} {height - 120:.0f}" stroke="#38BDF8" stroke-opacity="0.60" stroke-width="2" stroke-linecap="round" />
   </g>
 
   <rect x="0.5" y="0.5" width="{width - 1:.0f}" height="{height - 1:.0f}" rx="14" fill="none" stroke="url(#corner-border)" />
@@ -430,7 +433,9 @@ def main() -> None:
         if legacy_dir.exists():
             shutil.rmtree(legacy_dir)
 
-    PROFILE_SVG_PATH.write_text(build_profile_svg(data), encoding="utf-8")
+    svg_content = build_profile_svg(data)
+    PROFILE_SVG_PATH.write_text(svg_content, encoding="utf-8")
+    svg_hash = hashlib.sha256(svg_content.encode("utf-8")).hexdigest()[:8]
 
     name = data.get("name", "Developer")
     tagline = data.get("tagline", "")
@@ -441,7 +446,7 @@ def main() -> None:
 
     readme_lines = [
         '<p align="center">',
-        f'  <img src="assets/profile.svg" alt="{esc(name)} — {esc(tagline)}" width="100%" />',
+        f'  <img src="assets/profile.svg?v={svg_hash}" alt="{esc(name)} — {esc(tagline)}" width="100%" />',
         "</p>",
     ]
     if nav_links:
