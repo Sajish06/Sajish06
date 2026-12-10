@@ -156,37 +156,42 @@ def render_card(
     h: float,
     title: str,
     description: str,
-    tech: str,
+    tech: str | None = None,
     role: str | None = None,
     accent: str = "#6366F1",
 ) -> str:
     title_t = truncate(title, 32)
     desc_t = truncate(description, 52)
 
-    tech_w = max(44.0, text_w(tech, 6.4) + 16.0)
-    pills = [
-        f'  <rect x="{x + 16:.1f}" y="{y + 56:.1f}" width="{tech_w:.1f}" height="20" rx="5" fill="#161B22" fill-opacity="0.9" stroke="#30363D" />',
-        f'  <text x="{x + 16 + tech_w / 2:.1f}" y="{y + 69.5:.1f}" text-anchor="middle" font-family="{MONO_STACK}" font-size="10.5" fill="#38BDF8">{esc(tech)}</text>',
-    ]
+    pills: list[str] = []
+    px = x + 16.0
+    if tech:
+        tech_w = max(44.0, text_w(tech, 6.4) + 16.0)
+        pills.extend(
+            [
+                f'  <rect x="{px:.1f}" y="{y + 56:.1f}" width="{tech_w:.1f}" height="20" rx="5" fill="#161B22" fill-opacity="0.9" stroke="#30363D" />',
+                f'  <text x="{px + tech_w / 2:.1f}" y="{y + 69.5:.1f}" text-anchor="middle" font-family="{MONO_STACK}" font-size="10.5" fill="#38BDF8">{esc(tech)}</text>',
+            ]
+        )
+        px += tech_w + 7.0
 
     if role:
-        rx = x + 16 + tech_w + 7
         rw = max(48.0, text_w(role, 6.4) + 16.0)
         pills.extend(
             [
-                f'  <rect x="{rx:.1f}" y="{y + 56:.1f}" width="{rw:.1f}" height="20" rx="5" fill="#161B22" fill-opacity="0.9" stroke="#34D399" stroke-opacity="0.45" />',
-                f'  <text x="{rx + rw / 2:.1f}" y="{y + 69.5:.1f}" text-anchor="middle" font-family="{MONO_STACK}" font-size="10.5" fill="#34D399">{esc(role)}</text>',
+                f'  <rect x="{px:.1f}" y="{y + 56:.1f}" width="{rw:.1f}" height="20" rx="5" fill="#161B22" fill-opacity="0.9" stroke="#34D399" stroke-opacity="0.45" />',
+                f'  <text x="{px + rw / 2:.1f}" y="{y + 69.5:.1f}" text-anchor="middle" font-family="{MONO_STACK}" font-size="10.5" fill="#34D399">{esc(role)}</text>',
             ]
         )
 
     pills_svg = "\n".join(pills)
+    pills_block = f"\n{pills_svg}" if pills_svg else ""
 
     return f"""  <rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="10" fill="#0D1117" fill-opacity="0.68" stroke="#30363D" stroke-opacity="0.90" />
   <circle cx="{x + 19:.1f}" cy="{y + 22:.1f}" r="3" fill="{accent}" />
   <text x="{x + 29:.1f}" y="{y + 26.5:.1f}" font-family="{FONT_STACK}" font-size="14" font-weight="600" fill="#F0F6FC">{esc(title_t)}</text>
   <text x="{x + w - 16:.1f}" y="{y + 26.5:.1f}" text-anchor="end" font-family="{FONT_STACK}" font-size="12.5" fill="#8B949E">↗</text>
-  <text x="{x + 16:.1f}" y="{y + 45.5:.1f}" font-family="{FONT_STACK}" font-size="11.8" fill="#8B949E">{esc(desc_t)}</text>
-{pills_svg}"""
+  <text x="{x + 16:.1f}" y="{y + 45.5:.1f}" font-family="{FONT_STACK}" font-size="11.8" fill="#8B949E">{esc(desc_t)}</text>{pills_block}"""
 
 
 def build_profile_svg(data: dict) -> str:
@@ -204,6 +209,7 @@ def build_profile_svg(data: dict) -> str:
     group = data.get("group_projects", [])
     oss = data.get("open_source", [])
     skills = data.get("skills", [])
+    interests = data.get("interests", [])
     links = data.get("links", [])
 
     elements: list[str] = []
@@ -223,52 +229,56 @@ def build_profile_svg(data: dict) -> str:
 
     # Personal Projects
     if personal:
+        has_pills = any(p.get("tech") for p in personal)
+        p_card_h = card_h if has_pills else 64.0
         elements.append(render_section_label("PERSONAL PROJECTS", pad_x, y))
         y += 12.0
         for idx, item in enumerate(personal):
             col = idx % 2
             row = idx // 2
             cx = pad_x + col * (card_w + col_gap)
-            cy = y + row * (card_h + row_gap)
+            cy = y + row * (p_card_h + row_gap)
             elements.append(
                 render_card(
                     cx,
                     cy,
                     card_w,
-                    card_h,
+                    p_card_h,
                     item["title"],
                     item["description"],
-                    item["tech"],
+                    item.get("tech"),
                     accent="#6366F1",
                 )
             )
         rows = (len(personal) + 1) // 2
-        y += rows * card_h + (rows - 1) * row_gap + 28.0
+        y += rows * p_card_h + (rows - 1) * row_gap + 28.0
 
     # Group Projects
     if group:
+        has_pills = any(p.get("tech") or p.get("role") for p in group)
+        g_card_h = card_h if has_pills else 64.0
         elements.append(render_section_label("GROUP PROJECTS", pad_x, y))
         y += 12.0
         for idx, item in enumerate(group):
             col = idx % 2
             row = idx // 2
             cx = pad_x + col * (card_w + col_gap)
-            cy = y + row * (card_h + row_gap)
+            cy = y + row * (g_card_h + row_gap)
             elements.append(
                 render_card(
                     cx,
                     cy,
                     card_w,
-                    card_h,
+                    g_card_h,
                     item["title"],
                     item["description"],
-                    item["tech"],
+                    item.get("tech"),
                     role=item.get("role"),
                     accent="#34D399",
                 )
             )
         rows = (len(group) + 1) // 2
-        y += rows * card_h + (rows - 1) * row_gap + 28.0
+        y += rows * g_card_h + (rows - 1) * row_gap + 28.0
 
     # Open Source
     if oss:
@@ -313,6 +323,26 @@ def build_profile_svg(data: dict) -> str:
                 f'font-family="{FONT_STACK}" font-size="11.5" font-weight="500" fill="#E6EDF3">{esc(s)}</text>'
             )
             sx += pw + gap
+        y += 48.0
+
+    # Interests (optional centered single row of dark-glass pills)
+    if interests:
+        elements.append(render_section_label("INTERESTS", pad_x, y))
+        y += 14.0
+        pill_widths = [max(52.0, text_w(item, 7.0) + 22.0) for item in interests]
+        gap = 8.0
+        total_w = sum(pill_widths) + gap * (len(interests) - 1)
+        ix = (width - total_w) / 2.0
+        for item, pw in zip(interests, pill_widths):
+            elements.append(
+                f'  <rect x="{ix:.1f}" y="{y:.1f}" width="{pw:.1f}" height="26" rx="6" '
+                f'fill="#161B22" fill-opacity="0.85" stroke="#30363D" />'
+            )
+            elements.append(
+                f'  <text x="{ix + pw / 2:.1f}" y="{y + 17:.1f}" text-anchor="middle" '
+                f'font-family="{FONT_STACK}" font-size="11.5" font-weight="500" fill="#E6EDF3">{esc(item)}</text>'
+            )
+            ix += pw + gap
         y += 48.0
 
     # External Links (centered minimal footer inside component)

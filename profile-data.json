@@ -34,12 +34,7 @@
     {
       "repo": "zxcalc/pyzx",
       "summary": "Add general tests for stabiliser decompositions and strategies",
-      "url": "https://github.com/FinancePy-Org/FinancePy/pull/488"
-    },
-    {
-      "repo": "prometheus/client_golang",
-      "summary": "Reduced histogram bucket allocation overhead in hot paths",
-      "url": "https://github.com/prometheus/client_golang"
+      "url": "https://github.com/zxcalc/pyzx/pull/546"
     }
   ],
   "skills": [

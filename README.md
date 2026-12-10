@@ -1,7 +1,7 @@
 <p align="center">
-  <img src="assets/profile.svg?v=f6c39882" alt="Sajish — Software Engineer · Systems, Full-Stack &amp; Open Source" width="100%" />
+  <img src="assets/profile.svg?v=5c238b4a" alt="Sajish Sajan Varghese — AI Enthusiast" width="100%" />
 </p>
 
 <p align="center">
-  <sub><a href="https://github.com/Sajish06">GitHub</a> · <a href="https://linkedin.com/in/sajish06">LinkedIn</a> · <a href="https://sajish.dev">Portfolio</a> · <a href="mailto:hello@sajish.dev">Email</a> · <a href="https://x.com/sajish06">X</a></sub>
+  <sub><a href="https://github.com/Sajish06">GitHub</a> · <a href="https://www.linkedin.com/in/sajish-sajan-varghese-83333a377/">LinkedIn</a> · <a href="mailto:sajishv26@gmail.com">Email</a></sub>
 </p>
