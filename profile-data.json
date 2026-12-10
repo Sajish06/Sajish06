@@ -1,58 +1,40 @@
 {
-  "name": "Sajish",
-  "tagline": "Software Engineer · Systems, Full-Stack & Open Source",
+  "name": "Sajish Sajan Varghese",
+  "tagline": "AI Enthusiast",
   "personal_projects": [
     {
-      "title": "PulseKV",
-      "description": "In-memory key-value store with Raft consensus and WAL snapshots.",
-      "tech": "Go",
-      "url": "https://github.com/Sajish06/pulsekv"
+      "title": "Quant-Risk-Desk",
+      "description": "An AI powered full-stack quantitative risk management platform.",
+      "url": "https://github.com/Sajish06/Quant-Risk-Desk.git"
     },
     {
-      "title": "TraceLens",
-      "description": "Lightweight OpenTelemetry trace viewer for local CLI workflows.",
-      "tech": "TypeScript",
-      "url": "https://github.com/Sajish06/tracelens"
-    },
-    {
-      "title": "ShardFlow",
-      "description": "Zero-downtime PostgreSQL table partitioning & migration toolkit.",
-      "tech": "Python",
-      "url": "https://github.com/Sajish06/shardflow"
-    },
-    {
-      "title": "DotMesh",
-      "description": "Declarative dotfile & dev-container sync with encrypted secrets.",
-      "tech": "Rust",
-      "url": "https://github.com/Sajish06/dotmesh"
+      "title": "BlockchainSmartAudit",
+      "description": "complete end-to-end software project that analyzes Solidity smart contracts.",
+      "url": "https://github.com/Sajish06/BlockchainSmartAudit.git"
     }
   ],
   "group_projects": [
     {
-      "title": "OrbitCI",
-      "description": "Distributed build-cache runner for monorepos with remote execution.",
-      "tech": "Go · gRPC",
-      "role": "Core Infra",
-      "url": "https://github.com/Sajish06/orbitci"
+      "title": "GroundML",
+      "description": "Multi-agent LLM AutoML that verifies its plans on real data, learns from experience and scales to millions of rows on a laptop.",
+      "url": "https://github.com/VioniX37/VX04.git"
     },
     {
-      "title": "CanvasSync",
-      "description": "Real-time multiplayer architecture whiteboard powered by CRDTs.",
-      "tech": "React · WebSockets",
-      "role": "Frontend Lead",
-      "url": "https://github.com/Sajish06/canvassync"
+      "title": "Enhanced Adaptive-Depth QAOA",
+      "description": "A Python implementation of an enhanced QAOA framework that adaptively adjusts circuit depth for improved optimization.",
+      "url": "https://github.com/AnitaGeorge404/Enhanced-Adaptive-Depth-QAOA.git"
     }
   ],
   "open_source": [
     {
-      "repo": "vercel/next.js",
-      "summary": "Fixed edge middleware header forwarding on streaming responses",
-      "url": "https://github.com/vercel/next.js"
+      "repo": "FinancePy",
+      "summary": "Implements EquityVolatilitySwap Product",
+      "url": "https://github.com/FinancePy-Org/FinancePy/pull/488"
     },
     {
-      "repo": "astral-sh/ruff",
-      "summary": "Added lint rule coverage for redundant async context managers",
-      "url": "https://github.com/astral-sh/ruff"
+      "repo": "zxcalc/pyzx",
+      "summary": "Add general tests for stabiliser decompositions and strategies",
+      "url": "https://github.com/FinancePy-Org/FinancePy/pull/488"
     },
     {
       "repo": "prometheus/client_golang",
@@ -61,14 +43,19 @@
     }
   ],
   "skills": [
-    "TypeScript",
     "Python",
-    "Go",
-    "Rust",
-    "React",
-    "PostgreSQL",
-    "Docker",
-    "Linux"
+    "C++",
+    "HTML/CSS/JS",
+    "React.js",
+    "MongoDB",
+    "Pinecone",
+    "GCP"
+  ],
+  "interests": [
+    "AI/ML",
+    "Quantitative Finance",
+    "Blockchain",
+    "Cloud"
   ],
   "links": [
     {
@@ -79,22 +66,12 @@
     {
       "label": "LinkedIn",
       "icon": "linkedin",
-      "url": "https://linkedin.com/in/sajish06"
-    },
-    {
-      "label": "Portfolio",
-      "icon": "portfolio",
-      "url": "https://sajish.dev"
+      "url": "https://www.linkedin.com/in/sajish-sajan-varghese-83333a377/"
     },
     {
       "label": "Email",
       "icon": "email",
-      "url": "mailto:hello@sajish.dev"
-    },
-    {
-      "label": "X",
-      "icon": "x",
-      "url": "https://x.com/sajish06"
+      "url": "mailto:sajishv26@gmail.com"
     }
   ]
 }
