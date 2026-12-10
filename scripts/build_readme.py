@@ -190,7 +190,6 @@ def render_card(
     return f"""  <rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="10" fill="#0D1117" fill-opacity="0.68" stroke="#30363D" stroke-opacity="0.90" />
   <circle cx="{x + 19:.1f}" cy="{y + 22:.1f}" r="3" fill="{accent}" />
   <text x="{x + 29:.1f}" y="{y + 26.5:.1f}" font-family="{FONT_STACK}" font-size="14" font-weight="600" fill="#F0F6FC">{esc(title_t)}</text>
-  <text x="{x + w - 16:.1f}" y="{y + 26.5:.1f}" text-anchor="end" font-family="{FONT_STACK}" font-size="12.5" fill="#8B949E">↗</text>
   <text x="{x + 16:.1f}" y="{y + 45.5:.1f}" font-family="{FONT_STACK}" font-size="11.8" fill="#8B949E">{esc(desc_t)}</text>{pills_block}"""
 
 
@@ -345,34 +344,7 @@ def build_profile_svg(data: dict) -> str:
             ix += pw + gap
         y += 48.0
 
-    # External Links (centered minimal footer inside component)
-    if links:
-        elements.append(
-            f'  <line x1="{pad_x:.1f}" y1="{y:.1f}" x2="{width - pad_x:.1f}" y2="{y:.1f}" '
-            f'stroke="#21262D" stroke-width="1" />'
-        )
-        y += 18.0
-        link_widths = [max(64.0, text_w(lnk["label"], 6.9) + 34.0) for lnk in links]
-        gap = 10.0
-        total_w = sum(link_widths) + gap * (len(links) - 1)
-        lx = (width - total_w) / 2.0
-        for lnk, lw in zip(links, link_widths):
-            icon_svg = ICON_PATHS.get(lnk.get("icon", "portfolio").lower(), ICON_PATHS["portfolio"])
-            elements.append(
-                f'  <rect x="{lx:.1f}" y="{y:.1f}" width="{lw:.1f}" height="28" rx="6" '
-                f'fill="#161B22" fill-opacity="0.85" stroke="#30363D" />'
-            )
-            elements.append(
-                f'  <g transform="translate({lx + 10:.1f}, {y + 8:.1f})">{icon_svg}</g>'
-            )
-            elements.append(
-                f'  <text x="{lx + 27:.1f}" y="{y + 18:.1f}" font-family="{FONT_STACK}" '
-                f'font-size="11.5" font-weight="500" fill="#E6EDF3">{esc(lnk["label"])}</text>'
-            )
-            lx += lw + gap
-        y += 46.0
-
-    height = y + 10.0
+    height = y + 4.0
     torus_defs, torus_body = generate_particle_torus(width / 2.0, height * 0.47)
     elements_block = "\n".join(elements)
 
@@ -470,6 +442,15 @@ def main() -> None:
     name = data.get("name", "Developer")
     tagline = data.get("tagline", "")
     links = data.get("links", [])
+    projects = data.get("personal_projects", []) + data.get("group_projects", [])
+    oss = data.get("open_source", [])
+
+    project_links = " · ".join(
+        f'<a href="{esc(p["url"])}">{esc(p["title"])}</a>' for p in projects if p.get("url")
+    )
+    oss_links = " · ".join(
+        f'<a href="{esc(o["url"])}">{esc(o["repo"])}</a>' for o in oss if o.get("url")
+    )
     nav_links = " · ".join(
         f'<a href="{esc(lnk["url"])}">{esc(lnk["label"])}</a>' for lnk in links
     )
@@ -479,15 +460,16 @@ def main() -> None:
         f'  <img src="assets/profile.svg?v={svg_hash}" alt="{esc(name)} — {esc(tagline)}" width="100%" />',
         "</p>",
     ]
+    footer_rows: list[str] = []
+    if project_links:
+        footer_rows.append(f"  <sub><strong>Projects:</strong> {project_links}</sub>")
+    if oss_links:
+        footer_rows.append(f"  <sub><strong>Open Source:</strong> {oss_links}</sub>")
     if nav_links:
-        readme_lines.extend(
-            [
-                "",
-                '<p align="center">',
-                f"  <sub>{nav_links}</sub>",
-                "</p>",
-            ]
-        )
+        footer_rows.append(f"  <sub>{nav_links}</sub>")
+
+    if footer_rows:
+        readme_lines.extend(["", '<p align="center">', "  <br />\n".join(footer_rows), "</p>"])
 
     README_PATH.write_text("\n".join(readme_lines) + "\n", encoding="utf-8")
 
