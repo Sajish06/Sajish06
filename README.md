@@ -1,9 +1,7 @@
 <p align="center">
-  <img src="assets/profile.svg?v=22e3e02e" alt="Sajish Sajan Varghese — AI Enthusiast" width="100%" />
+  <img src="assets/slices/00-header.svg?v=31fb93c4" alt="Sajish Sajan Varghese — AI Enthusiast" width="100%" /><a href="https://github.com/Sajish06/Quant-Risk-Desk.git"><img src="assets/slices/p-0.svg?v=87a0c30c" alt="Quant-Risk-Desk" width="50%" /></a><a href="https://github.com/Sajish06/BlockchainSmartAudit.git"><img src="assets/slices/p-1.svg?v=f7f9d064" alt="BlockchainSmartAudit" width="50%" /></a><img src="assets/slices/01-group-label.svg?v=51d65c78" alt="" width="100%" /><a href="https://github.com/VioniX37/VX04.git"><img src="assets/slices/g-0.svg?v=c9e16295" alt="GroundML" width="50%" /></a><a href="https://github.com/AnitaGeorge404/Enhanced-Adaptive-Depth-QAOA.git"><img src="assets/slices/g-1.svg?v=1dc31e27" alt="Enhanced Adaptive-Depth QAOA" width="50%" /></a><img src="assets/slices/02-oss-header.svg?v=0d7f11c5" alt="" width="100%" /><a href="https://github.com/FinancePy-Org/FinancePy/pull/488"><img src="assets/slices/oss-0.svg?v=2c00aa8f" alt="FinancePy" width="100%" /></a><a href="https://github.com/zxcalc/pyzx/pull/546"><img src="assets/slices/oss-1.svg?v=923581b8" alt="zxcalc/pyzx" width="100%" /></a><img src="assets/slices/99-bottom.svg?v=9d9de235" alt="" width="100%" />
 </p>
 
 <p align="center">
-  <sub><strong>Projects:</strong> <a href="https://github.com/Sajish06/Quant-Risk-Desk.git">Quant-Risk-Desk</a> · <a href="https://github.com/Sajish06/BlockchainSmartAudit.git">BlockchainSmartAudit</a> · <a href="https://github.com/VioniX37/VX04.git">GroundML</a> · <a href="https://github.com/AnitaGeorge404/Enhanced-Adaptive-Depth-QAOA.git">Enhanced Adaptive-Depth QAOA</a></sub>  <br />
-  <sub><strong>Open Source:</strong> <a href="https://github.com/FinancePy-Org/FinancePy/pull/488">FinancePy</a> · <a href="https://github.com/zxcalc/pyzx/pull/546">zxcalc/pyzx</a></sub>  <br />
   <sub><a href="https://github.com/Sajish06">GitHub</a> · <a href="https://www.linkedin.com/in/sajish-sajan-varghese-83333a377/">LinkedIn</a> · <a href="mailto:sajishv26@gmail.com">Email</a></sub>
 </p>
